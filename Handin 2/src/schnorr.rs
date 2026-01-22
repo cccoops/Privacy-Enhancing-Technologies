@@ -27,11 +27,9 @@ impl SchnorrSignature {
         let r = Scalar::random(&mut rng);
 
         //Define R = g^r, where g is the RISTRETTO_BASEPOINT_POINT
-        //TODO: Should r and g be switched like in el gamal????
         let R = RISTRETTO_BASEPOINT_POINT *r;
 
         //Define public key as pk = g^r
-        //TODO: swap sides???
         let pk = signing_key * RISTRETTO_BASEPOINT_POINT;
 
         //Define hash as h = H(pk, R, m)
