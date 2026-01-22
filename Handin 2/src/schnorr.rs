@@ -16,10 +16,38 @@ pub struct SchnorrSignature {
 
 impl SchnorrSignature {
     /// Generates a new KeyPair for signing
-    pub fn keygen() -> KeyPair {}
+    pub fn keygen() -> KeyPair {
+        KeyPair::generate()
+    }
 
     /// Sign a message with a private key
-    pub fn sign(message: &[u8], signing_key: &Scalar) -> SchnorrSignature {}
+    pub fn sign(message: &[u8], signing_key: &Scalar) -> SchnorrSignature {
+        //Define r from Z_p
+        let mut rng = OsRng;
+        let r = Scalar::random(&mut rng);
+
+        //Define R = g^r, where g is the RISTRETTO_BASEPOINT_POINT
+        //TODO: Should r and g be switched like in el gamal????
+        let R = RISTRETTO_BASEPOINT_POINT *r;
+
+        //Define public key as pk = g^r
+        //TODO: swap sides???
+        let pk = signing_key * RISTRETTO_BASEPOINT_POINT;
+
+        //Define hash as h = H(pk, R, m)
+        let mut hasher = Sha512::new();
+        hasher.update(pk.compress().as_bytes()); // pk
+        hasher.update(R.compress().as_bytes());  // R
+        hasher.update(message);                  // m
+        let h = Scalar::from_hash(hasher);
+
+        //Define s = r + h * sk
+        let s = r + (h * signing_key);
+
+        //Return (R, s)
+        SchnorrSignature { R, s }
+
+    }
 
     /// Verify a Schnorr signature
     pub fn verify(
@@ -27,6 +55,18 @@ impl SchnorrSignature {
         message: &[u8],
         public_key: &RistrettoPoint,
     ) -> bool {
+        //Define hash as h = H(pk, R, m)
+        let mut hasher = Sha512::new();
+        hasher.update(public_key.compress().as_bytes());   // pk
+        hasher.update(signature.R.compress().as_bytes());  // R
+        hasher.update(message);                            // m
+        let h = Scalar::from_hash(hasher);
+
+        //Decide if g^s = R·pk^h
+        let g_s = signature.s * RISTRETTO_BASEPOINT_POINT;
+        let R_plus_h_pk = signature.R + (h * public_key);
+
+        g_s == R_plus_h_pk
     }
 
     // Converts RistrettoPoint to a byte array
