@@ -2,7 +2,6 @@
 use crate::schnorr::SchnorrSignature;
 use crate::message::Message;
 use base64::prelude::*;
-
 use serde::de::Error;
 use serde::{ser::SerializeMap, Serializer};
 use serde::{Deserialize, Deserializer};
@@ -130,7 +129,7 @@ mod tests {
         let payload = b"Test message".to_vec();
         let recipient = CompressedRistretto::default(); // Use default recipient for test
         let sender = CompressedRistretto::default(); // Use default sender for test
-        let signature = SchnorrSignature::emty_signature(); // Use empty signature for test
+        let signature = SchnorrSignature::empty_signature(); // Use empty signature for test
 
         let message = Message::new(1, payload.clone(), sender, recipient, signature);
 
@@ -156,7 +155,7 @@ mod tests {
         assert_eq!(message.signature, deserialized_message.signature);
 
         // Display the deserialized message for visual verification
-        //TODO: NO DISPLAY FUNCTION??
+        //: NO DISPLAY FUNCTION??
         //deserialized_message.display();
     }
 }

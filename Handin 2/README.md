@@ -1,0 +1,2 @@
+# Handin 2 - PET
+This is just a comment for the last task. In main.rs, we have implemented the task 7, s.t. `signed_encrypted_message.json` already has the correct ciphertext and signature. Furthermore, the file includes a test case for our own sake to verify the that whole scheme works end-to-end. Provided you have the el gamal sk, you should be able to decrypt the message in `signed_encrypted_message.json`.

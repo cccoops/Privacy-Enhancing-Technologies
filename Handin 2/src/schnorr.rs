@@ -27,7 +27,7 @@ impl SchnorrSignature {
         let r = Scalar::random(&mut rng);
 
         //Define R = g^r, where g is the RISTRETTO_BASEPOINT_POINT
-        let R = RISTRETTO_BASEPOINT_POINT *r;
+        let R = r * RISTRETTO_BASEPOINT_POINT;
 
         //Define public key as pk = g^r
         let pk = signing_key * RISTRETTO_BASEPOINT_POINT;
@@ -94,7 +94,7 @@ impl SchnorrSignature {
         Ok(R)
     }
 
-    pub fn emty_signature() -> SchnorrSignature {
+    pub fn empty_signature() -> SchnorrSignature {
         SchnorrSignature {
             R: RISTRETTO_BASEPOINT_POINT,
             s: Scalar::ZERO,

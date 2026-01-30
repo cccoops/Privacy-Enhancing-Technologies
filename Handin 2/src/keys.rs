@@ -19,7 +19,7 @@ impl KeyPair {
     pub fn generate() -> KeyPair {
         let mut rng = OsRng;
         let private_key = Scalar::random(&mut rng);
-        let public_key = &RISTRETTO_BASEPOINT_POINT * &private_key;
+        let public_key = private_key * RISTRETTO_BASEPOINT_POINT;
 
         KeyPair {
             private_key,
@@ -82,6 +82,17 @@ impl KeyPair {
                 "Invalid compressed Ristretto point",
             )
         })
+    }
+
+    pub fn sk_from_file(sk_filepath: &str) -> Result<Scalar, io::Error> {
+        let sk_bytes = Self::read_file(sk_filepath)?;
+
+        let sk_array: [u8; 32] = sk_bytes
+            .try_into()
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Invalid scalar length"))?;
+
+        let private_key = Scalar::from_bytes_mod_order(sk_array);
+        Ok(private_key)
     }
 }
 

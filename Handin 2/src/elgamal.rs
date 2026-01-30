@@ -31,14 +31,14 @@ impl ElGamalCiphertext {
         let hashbytes = secret.compress().to_bytes();
         let mut hasher = Sha512::new();
         hasher.update(hashbytes);
-        let c2 = message + Scalar::from_hash(hasher);
+        let c2 = Scalar::from_hash(hasher) + message;
         ElGamalCiphertext { c1, c2 }
     }
 
     /// Decrypts an ElGamal ciphertext using the recipient's private key
     /// Returns the decrypted scalar (original message)
     pub fn decrypt(&self, private_key: &Scalar) -> Scalar {
-        let secret = &self.c1 * private_key;
+        let secret = private_key * &self.c1;
         let hashbytes = secret.compress().to_bytes();
         let mut hasher = Sha512::new();
         hasher.update(hashbytes);

@@ -1,0 +1,10 @@
+{
+  "version": 0,
+  "payload": "T2ssIGxldHMgaG9wZSB0aGlzIGdpdmVzIHVzIGZ1bGwgcG9pbnRzIDop",
+  "recipient": "koMbuFTuuoiL1ktqD28G1IiI+9Qm8DqBRw4Eh0GtMGc=",
+  "sender": "koMbuFTuuoiL1ktqD28G1IiI+9Qm8DqBRw4Eh0GtMGc=",
+  "signature": {
+    "R": "4vKuCmq8TnGohKlhxQBRX1jjC2qlgt2NtqZZReCNLXY=",
+    "s": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+}

@@ -2,7 +2,6 @@ extern crate aes_gcm;
 extern crate curve25519_dalek;
 extern crate rand;
 
-use aead::generic_array::GenericArray;
 use aes_gcm::aead::{Aead, KeyInit}; // Use KeyInit for the `new` method
 use aes_gcm::{Aes256Gcm, Nonce}; // AES-GCM with 256-bit key
 use curve25519_dalek::scalar::Scalar;

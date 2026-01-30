@@ -8,7 +8,6 @@ use serde::{Deserialize, Serialize};
 use serde_json;
 use std::fs::File;
 use std::io::Read;
-//TODO: SHOULD I IMPORT THIS???
 use curve25519_dalek::constants::RISTRETTO_BASEPOINT_POINT;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -62,6 +61,14 @@ impl Message {
         Ok(())
     }
 
+    pub fn from_file(filepath: &str) -> std::io::Result<Message> {
+        let mut file = File::open(filepath)?;
+        let mut contents = String::new();
+        file.read_to_string(&mut contents)?;
+        let message: Message = serde_json::from_str(&contents)?;
+        Ok(message)
+    }
+
     /// Encrypts the whole message using hybrid encryption
     pub fn encrypt(&mut self, elgamal_public_key: &RistrettoPoint) -> Result<(), String> {
         //First serialise the message as Serialize(msg)
@@ -84,7 +91,7 @@ impl Message {
         self.recipient = *elgamal_public_key.compress().as_bytes();
 
         //Set msg.signature as empty
-        self.signature = SchnorrSignature::emty_signature();
+        self.signature = SchnorrSignature::empty_signature();
 
         Ok(())
     }
@@ -93,6 +100,7 @@ impl Message {
     pub fn decrypt(&mut self, elgamal_private_key: &Scalar) -> Result<(), String> {
         //Define hybrid ciphertext as msg.payload
         let payload = &self.payload;
+        
         let hybrid_ciphertext = HybridCiphertext::deserialize(payload)?;
 
         //Define plaintext as decrypted payload
@@ -119,7 +127,7 @@ impl Message {
         Ok(())
     }
 
-    /// signs the payload using Schnorr signatures, sets the signing public key as sender
+    // signs the payload using Schnorr signatures, sets the signing public key as sender
     pub fn sign(&mut self, signing_key: &Scalar) {
         //Set verifyer key as vk = sk * g
         //where g is the RISTRETTO_BASEPOINT_POINT
@@ -146,7 +154,7 @@ impl Message {
         let sig = &self.signature;
         let msg = &self.payload;
         if let Some(vk) = vk {
-            // 2. return Verify(vk, msg.payload, msg.signature)
+            //return Verify(vk, msg.payload, msg.signature)
             SchnorrSignature::verify(sig, msg, &vk)
         } else {
             // Invalid public key format
@@ -160,7 +168,6 @@ mod tests {
     use super::*;
     use curve25519_dalek::ristretto::RistrettoPoint;
     use rand::rngs::OsRng;
-    use std::fs;
 
     #[test]
     fn test_message_creation() {
@@ -176,7 +183,7 @@ mod tests {
             payload.clone(),
             recipient,
             recipient,
-            SchnorrSignature::emty_signature(),
+            SchnorrSignature::empty_signature(),
         );
 
         // Check if the fields match
@@ -202,7 +209,7 @@ mod tests {
             payload.clone(),
             keypair.public_key.compress(),
             keypair.public_key.compress(),
-            SchnorrSignature::emty_signature(),
+            SchnorrSignature::empty_signature(),
         );
 
         // Encrypt the message
